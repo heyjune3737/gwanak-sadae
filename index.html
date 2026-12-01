@@ -2579,6 +2579,7 @@ html body #plaza .pz-bub{background:#FFEFA8!important;border-color:#2A2233!impor
 /* 02 축하 */
 .mz-cgc{--kc:#231C16;border-left:8px solid var(--kc)}
 .mz-cgc .tag{background:var(--kc)}
+.mz-cgc[data-k=champ]{--kc:#B8860B;background:linear-gradient(135deg,#FFF6CF,#FFE9A3);box-shadow:inset 0 0 0 2px #E7C35A}
 .mz-cgc[data-k=grade]{--kc:#22336B;background:#EEF1FA}
 .mz-cgc[data-k=molgi]{--kc:#C9930F;background:#FFF5D6}
 .mz-cgc[data-k=badge]{--kc:#8257C2;background:#F3ECFC}
@@ -3357,7 +3358,7 @@ class RemoteStore extends LocalStore{
 /* ---------- 이름 + 비밀번호 4자리 (웹앱 전용) ----------
    캐릭터를 만들 때 비밀번호를 정하면 서버가 이 기기에 "열쇠"를 줌 → 그 열쇠로만 내 기록을 저장.
    다른 폰에서는 이름 + 비밀번호로 불러오기. 보기는 정 사원 누구나. */
-const APP_VER = '2026.11.12a';
+const APP_VER = '2026.12.01a';
 const needPin = () => store.kind==='remote' && !store.token;
 function memberDoc(mid){ const d=store.docs&&store.docs['members/'+mid]; return d ? {id:mid, ...d} : null; }
 function meFromDoc(d){ return {id:d.id, name:d.name, char:d.char||DEFAULT_CHAR, bow:d.bow||'개량궁', arrow:d.arrow||'카본시', hand:d.hand||'우궁', grade:d.grade||'신사', since:d.since, status:d.status, gear:d.gear, jeong:d.jeong}; }
@@ -3631,6 +3632,10 @@ const SADAE_LOG = [
   ['10월 22일','🎯','체험 국궁장 · 다른 연습 일지 · 새 방 테마','난지국궁장, 주살 · 근사 같은 연습 일지, 방 테마 7가지.'],
   ['10월 31일','🏯','안양정이 함께해요','경기도 안양 자유공원 안 활터가 오늘 사대에 들어왔어요.'],
   ['11월 1일','📰','사대 월보 새 단장','표지 부문 · 이달의 얼굴 · 광장 핫글 · 정별 월보 새 지면이 생겼어요.','2026-11'],
+  ['11월 4일','🎲','놀이터 · 미니게임','화살 경주 · 순번 정하기, 그리고 관중의 제왕 · 8초 만작이 열렸어요.'],
+  ['11월 9일','🏯','광덕정 · 온달정이 함께해요','안산 광덕정과 구리 온달정이 들어오고, 정마다 과녁 방향을 다시 손봤어요.'],
+  ['11월 11일','🍫','빼빼로데이 광장','광장에 빼빼로 비가 내리고, 다섯 번의 추첨으로 선물이 오갔어요.'],
+  ['12월 1일','📰','사대 월보 12월호','11월 한 달을 담은 월보가 나왔어요.','2026-12'],
 ];
 const sadaeLogHTML = () => `<details class="notice slog" open><summary>🏯 오늘 사대가 걸어온 길 <small>${esc(SADAE_LOG[SADAE_LOG.length-1][0])}까지</small></summary>
   <ol class="slog-l">${SADAE_LOG.map(([d,ic,t,p,ym],i)=>`<li class="${i===SADAE_LOG.length-1?'new':''}"><span class="d">${esc(d)}</span><span class="ic">${ic}</span><div><b>${esc(t)}</b><p>${esc(p)}</p>${ym?`<button type="button" class="slog-go" data-slog="${esc(ym)}">📰 ${+ym.slice(5)}월호 보기 ▸</button>`:''}</div></li>`).join('')}</ol></details>`;
@@ -7542,6 +7547,7 @@ const HIDDEN = [
   {id:'guide',  ic:'🧭', t:'길잡이',  d:'소속 정에서 첫 번째 ~ 세 번째로 가입한 궁사', c:'함께', h:['뒤따라올 이들을 위해','우리 정에서 가장 먼저 온 셋']},
   {id:'ojakgyo',ic:'🌉', t:'오작교', d:'많은 사원을 오늘 사대로 이어 준 궁사 · 각 정의 첫 가입자, 그리고 개발자가 특별히 드려요', c:'함께', h:['까치와 까마귀가 놓은 다리','사람과 사람을 이어 준']},
   {id:'pepero', ic:'🍫', t:'달콤한 행운', d:'2026년 빼빼로데이, 광장에 내린 빼빼로를 주운 궁사', c:'특별', h:['하늘에서 내린 선물','11월 11일, 광장에서 손을 뻗어']},   // p251: 받은 사람에게만
+  {id:'champ',  ic:'🏆', t:'전국 제패', d:'전국 궁도대회 개인전에서 1위를 한 궁사', c:'특별', h:['시상대 맨 위','전국대회 개인전에서 가장 높이']},   // p257: 받은 사람에게만 · CHAMPS
   {id:'maker',  ic:'🔨', t:'사대를 지은 이', d:'오늘 사대를 만든 단 한 사람', c:'특별', h:['세상에 하나뿐','이 사대를 지은']},   // only: 개발자 하나뿐 · 남의 ❓ 목록엔 안 보임
   {id:'vanguard',ic:'🛶', t:'선발대', d:'2026년 10월, 여러 정이 함께 쓰기 시작한 달에 가입한 타정 궁사', c:'함께', h:['먼저 와 본 사람들','다른 정에서 시월에']},
   {id:'romance',ic:'🏮', t:'낭만 궁사',  d:'같은 정 · 같은 시간대 사대에 8명 이상 함께 (찾으면 배지 칸에서 동 · 은 · 금 · 옥으로 올라가요)', c:'함께', h:['정이 넘치는 사대','한 시간대에 여덟 명 넘게']},
@@ -7619,7 +7625,8 @@ function hiddenOf(mid, days, upto){
   for(const k in D){ if(!k.startsWith('attendance/')||(upto&&k.slice(11)>upto)) continue; const E=(D[k]&&D[k].entries)||{}; const me=E[mid]; if(!me||!me.slot) continue; const j=entryJid(me);
     if(Object.values(E).filter(e=>e&&e.slot===me.slot&&entryJid(e)===j).length>=6){ got.crowd=1; break; } }
   if(romanceCount(mid)>=1) got.romance=1;
-  { const pp=(memberById(mid)||{}).ppr; if(pp && typeof pp==='object' && pp['2026-11-11']) got.pepero=1; }   // p251
+  { const pp=(memberById(mid)||{}).ppr; if(pp && typeof pp==='object' && pp['2026-11-11']) got.pepero=1; }
+  if(typeof CHAMPS!=='undefined' && CHAMPS[mid]) got.champ=1;   // p257   // p251
   try{ const gb=guideBadges(mid); if(gb.guide) got.guide=1; if(gb.vanguard) got.vanguard=1; if(gb.ojakgyo) got.ojakgyo=1; }catch(e){}
   if(typeof DEV_MIDS!=='undefined' && DEV_MIDS.includes(mid)) got.maker=1;
   try{ if(typeof magHotTops==='function' && magHotTops().has(mid)) got.jujeop=1; }catch(e){}
@@ -7806,7 +7813,11 @@ function growthKpiHTML(g){
 }
 // p149 · 기록 전 숨은 배지의 찾은 때 되살리기
 const HID_NODATE = ['shoot','jangwon','cheers','guide','vanguard','ojakgyo','maker','jujeop'];
-const HID_ONLY = ['maker','pepero'];   // p184: 받은 사람에게만 보이는 배지
+const HID_ONLY = ['maker','pepero','champ'];
+// p257 · 전국대회 개인전 우승 (대회 결과표 확인 후 손으로 적음)
+const CHAMPS = {
+  'lgblxd2nq3': [{date:'2026-11-23', t:'제21회 광양시장기 전국 남여 궁도대회', div:'개인전 여자', rec:'기록 14중 · 시수 4 · 5 · 5'}],
+};   // p184: 받은 사람에게만 보이는 배지
 function hidWhen(id, mid, days){ const D=(days||[]).filter(d=>d&&d.date).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); const dates=[...new Set(D.map(d=>d.date))];
   const noon=dt=>Date.parse(dt+'T12:00:00+09:00');
   for(const dt of dates){ const base=D.filter(d=>d.date<dt); const today_=D.filter(d=>d.date===dt);
@@ -8419,6 +8430,9 @@ function magData(ym, scope){
     for(const o of Object.values(jst)){ o.founding = o.id!==DEFAULT_J.id && !!o.first && ym>MAG_START && ymAdd(dstr(new Date(o.first)).slice(0,7),1)===ym && o.rec>=1;
       o.ok = (o.members>=MAG_JMIN.members && o.rec>=MAG_JMIN.rec) || o.founding; } }
   const ev=[]; const nm=id=>(memberById(id)||{}).name||'사원';
+  // p257 · 전국대회 우승 — 그 사원 정 월보에만, 02 축하 맨 위
+  if(scope!=='all') for(const [cid, L] of Object.entries(typeof CHAMPS!=='undefined'?CHAMPS:{})){ if(!memberById(cid) || magJid(cid)!==scope) continue;
+    for(const c of L){ if(c.date<from || c.date>to) continue; ev.push({tag:'🏆 우승', mid:cid, t:`${nm(cid)} 사원 · ${c.div} 1위`, p:`${c.t}에서 우승했어요! ${c.rec}`, k:'champ'}); } }
   // 승단 (단급이 바뀐 날)
   for(const m of (S.members||[])){ if(!m||!m.name||!m.gradeHist||!inS(m.id)) continue; const ks=Object.keys(m.gradeHist).filter(k=>k>=from&&k<=to).sort(); if(!ks.length) continue;
     const g=m.gradeHist[ks[ks.length-1]]||{}; if(!g.to || !hasCert(g.to) || g.to===g.from) continue;
@@ -8629,6 +8643,7 @@ function magEvText(e, md){ const D=(store&&store.docs)||{};
 // p198 · 08 이달의 업데이트 — 그달 공지를 짧게 요약 + 공지 원문 열기 (11-01 사용자 결정)
 const magNotices = d => (typeof NOTICES!=='undefined' ? NOTICES : []).filter(n=>n && String(n.id||'').startsWith(d.end.slice(0,7)));
 const MAG_UPD_TEXT = {   // 호마다 손으로 다듬은 요약 (없으면 공지 제목으로 자동)
+  '2026-12': '11월에는 업데이트 소식이 6번 나왔어요. 대회 탭에 🎲 놀이터와 🕹 미니게임(관중의 제왕 · 8초 만작)이 열렸어요. 안산 광덕정과 구리 온달정이 새로 함께하고, 정마다 과녁 방향과 바람을 다시 손봤어요. 사대에 등록한 날도 성실에 들어가고, QR로 사원을 초대할 수 있게 됐어요. 늘 함께해 주셔서 고맙습니다!',
   '2026-11': '10월에는 업데이트 소식이 11번 나왔어요. 사대 월보가 창간되고 표 기록이 새로워졌어요. 리포트 탭 · 배지 진열장 · 비와 눈 배경 · 각궁 돌보기가 생겼고, 오늘 사대가 여러 정이 함께 쓰는 앱으로 넓어지면서 체험 국궁장 · 다른 연습 일지 · 새 방 테마 7가지, 그리고 안양정까지 함께하게 됐어요. 늘 즐겨 주시고 의견 보내 주셔서 감사합니다!',
 };
 function magUpdSuggest(d){ if(MAG_UPD_TEXT[d.ym]) return MAG_UPD_TEXT[d.ym]; const L=magNotices(d); if(!L.length) return ''; const M=+d.end.slice(5,7);
@@ -8839,7 +8854,7 @@ function renderNews(){
     if(d.nNew) para += `새로 표를 기록한 사원도 ${d.nNew}명 있어요.`; }
   else para = d.cur ? '아직 이달 기록이 없어요. 표를 기록하면 월보가 하나씩 채워져요.' : '이 달에는 남은 기록이 없어요.';
   // 02 축하
-  const order={grade:0, molgi:1, badge:2, since:3, 'new':4}; const EV=d.ev.slice().sort((a,b)=>order[a.k]-order[b.k]);
+  const order={champ:-1, grade:0, molgi:1, badge:2, since:3, 'new':4}; const EV=d.ev.slice().sort((a,b)=>order[a.k]-order[b.k]);
   const nShow = S.mag.more ? EV.length : 6;
   const cgHTML = EV.length ? EV.slice(0,nShow).map(e=>{ const m=memberById(e.mid)||{}; const key=clapKey(ym,e); const c=clapsOf(key,e.mid);
       return `<div class="mz-cgc" data-k="${esc(e.k||'')}"><span class="av" data-room="${esc(e.mid)}">${charSVG(m.char||DEFAULT_CHAR)}</span><div class="grow"><span class="tag">${esc(e.tag)}</span><b>${esc(e.t)}</b><p>${esc(e.p)}</p></div><button class="cheer ${c.mine?'on':''}" type="button" data-clap="${esc(key)}" data-cmid="${esc(e.mid)}" data-ct="${esc(e.t)}" aria-label="축하 박수">👏${c.n?`<small>${c.n}</small>`:''}</button></div>`; }).join('')
