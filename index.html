@@ -3358,7 +3358,7 @@ class RemoteStore extends LocalStore{
 /* ---------- 이름 + 비밀번호 4자리 (웹앱 전용) ----------
    캐릭터를 만들 때 비밀번호를 정하면 서버가 이 기기에 "열쇠"를 줌 → 그 열쇠로만 내 기록을 저장.
    다른 폰에서는 이름 + 비밀번호로 불러오기. 보기는 정 사원 누구나. */
-const APP_VER = '2026.12.01b';
+const APP_VER = '2026.12.01c';
 const needPin = () => store.kind==='remote' && !store.token;
 function memberDoc(mid){ const d=store.docs&&store.docs['members/'+mid]; return d ? {id:mid, ...d} : null; }
 function meFromDoc(d){ return {id:d.id, name:d.name, char:d.char||DEFAULT_CHAR, bow:d.bow||'개량궁', arrow:d.arrow||'카본시', hand:d.hand||'우궁', grade:d.grade||'신사', since:d.since, status:d.status, gear:d.gear, jeong:d.jeong}; }
@@ -8346,6 +8346,10 @@ function magDj(from, to){ const D=(store&&store.docs)||{}; const c={}; const add
     else if(k.startsWith('attendance/')){ const dt=k.slice(11); if(dt>=from && dt<=to) Object.values(x.entries||{}).forEach(e=>{ Object.keys((e&&e.reactions)||{}).forEach(add); }); } }
   return c; }
 function magCoverMidOf(ym, scope){ try{ const d=magData(ym, scope); return d && d.king ? d.king.mid : null; }catch(e){ return null; } }
+function magChampCover(d){ try{ if(!d || d.scope==='all' || d.wide || typeof CHAMPS==='undefined') return d;
+    for(const [cid,CL] of Object.entries(CHAMPS)){ if(magJid(cid)!==d.scope) continue; const c=CL.find(x=>x.date>=d.from && x.date<=(d.end||d.to)); if(!c) continue;
+      const by=(d.A&&d.A.by)||{}; const k=(d.king&&d.king.mid===cid) ? d.king : (Object.values(by).find(o=>o&&o.mid===cid)||{mid:cid, days:0, n:0, h:0, mo:0, dj:0});
+      const line=c.cover||(c.div+' 1위'); d.king={...k, fixedLine:line}; d.cover={...(d.cover||{}), cat:'champ', line, special:null}; break; } }catch(e){} return d; }   // p259
 function magCoverPick(ym, scope, P, vis, from, to){
   const RKd=S.mag.rk[ym]&&S.mag.rk[ym].data; const dj = (RKd && Array.isArray(RKd.members) && RKd.from) ? Object.fromEntries(RKd.members.filter(o=>o.dj>0).map(o=>[o.mid,o.dj])) : magDj(from, to);   // 다정: 서버 순위 값(폰엔 광장 글이 7일치뿐)
   const inS = id => scope==='all' || magJid(id)===scope;
@@ -8414,7 +8418,7 @@ async function magSnapPut(key, d){
 }
 function magData(ym, scope){
   scope=scope||'all'; const ck=ym+'|'+scope; const c=S.mag.cache[ck]; if(c && Date.now()-c.at<60e3) return c.d;
-  if(magPublished(ym)){ const sn=magSnapGet(magSnapKey(ym,scope)); if(sn){ const d=magSnapDec(sn.d); d.frozen=true; S.mag.cache[ck]={at:Date.now(), d}; return d; } }
+  if(magPublished(ym)){ const sn=magSnapGet(magSnapKey(ym,scope)); if(sn){ const d=magChampCover(magSnapDec(sn.d)); d.frozen=true; S.mag.cache[ck]={at:Date.now(), d}; return d; } }
   const inS = id => scope==='all' || magJid(id)===scope;
   const T=today(), cur = magLive(ym), [from, end]=magRange(ym), wide = ym===MAG_START, to = cur ? (T<end?T:end) : end;
   const idx=Object.fromEntries(Object.entries(magIndex()).filter(([id])=>inS(id))); const A=magAgg(idx, from, to); const P = wide ? magAgg(idx, '9999-01-01', '9999-01-01') : magAgg(idx, ...magRange(ymAdd(ym,-1)));
