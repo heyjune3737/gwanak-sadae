@@ -3358,7 +3358,7 @@ class RemoteStore extends LocalStore{
 /* ---------- 이름 + 비밀번호 4자리 (웹앱 전용) ----------
    캐릭터를 만들 때 비밀번호를 정하면 서버가 이 기기에 "열쇠"를 줌 → 그 열쇠로만 내 기록을 저장.
    다른 폰에서는 이름 + 비밀번호로 불러오기. 보기는 정 사원 누구나. */
-const APP_VER = '2026.12.01a';
+const APP_VER = '2026.12.01b';
 const needPin = () => store.kind==='remote' && !store.token;
 function memberDoc(mid){ const d=store.docs&&store.docs['members/'+mid]; return d ? {id:mid, ...d} : null; }
 function meFromDoc(d){ return {id:d.id, name:d.name, char:d.char||DEFAULT_CHAR, bow:d.bow||'개량궁', arrow:d.arrow||'카본시', hand:d.hand||'우궁', grade:d.grade||'신사', since:d.since, status:d.status, gear:d.gear, jeong:d.jeong}; }
@@ -7816,7 +7816,7 @@ const HID_NODATE = ['shoot','jangwon','cheers','guide','vanguard','ojakgyo','mak
 const HID_ONLY = ['maker','pepero','champ'];
 // p257 · 전국대회 개인전 우승 (대회 결과표 확인 후 손으로 적음)
 const CHAMPS = {
-  'lgblxd2nq3': [{date:'2026-11-23', t:'제21회 광양시장기 전국 남여 궁도대회', div:'개인전 여자', rec:'기록 14중 · 시수 4 · 5 · 5'}],
+  'lgblxd2nq3': [{date:'2026-11-23', t:'제21회 광양시장기 전국 남여 궁도대회', div:'개인전 여자', rec:'기록 14중 · 시수 4 · 5 · 5', cover:'전국대회 우승'}],
 };   // p184: 받은 사람에게만 보이는 배지
 function hidWhen(id, mid, days){ const D=(days||[]).filter(d=>d&&d.date).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); const dates=[...new Set(D.map(d=>d.date))];
   const noon=dt=>Date.parse(dt+'T12:00:00+09:00');
@@ -8328,6 +8328,7 @@ const MAG_CATS = [
   {id:'molgi', t:'몰기왕', ic:'🏅', ok:o=>o.mo>0, v:o=>o.mo*1e6+o.h, line:o=>`몰기 ${o.mo}번`},
   {id:'dajeong', t:'다정왕', ic:'🍊', ok:o=>o.dj>0, v:o=>o.dj*1000+o.days, line:o=>`정 나눔 ${o.dj}번`},
 ];
+const MAG_CHAMP_CAT = {id:'champ', t:'전국대회 우승', ic:'🏆', ok:()=>false, v:()=>0, line:()=>''};   // p258: 정 월보 표지 전용
 // 이달의 얼굴에만 쓰는 부문 (겹칠 때 대신 실음)
 const MAG_FACE_CATS = [
   {id:'hits', t:'시수왕', ic:'🎯', ok:o=>o.h>0, v:o=>o.h*1000+o.n, line:o=>`${o.h}시 관중`},
@@ -8357,6 +8358,7 @@ function magCoverPick(ym, scope, P, vis, from, to){
   const sorted=L.filter(cat.ok).sort((a,b)=>cat.v(b)-cat.v(a)); let pick=sorted.find(o=>!recent.has(o.mid))||null;
   const fz = ap && ap.fixed && ap.fixed[scope];   // 발간 때 고정한 표지 · 얼굴 (어느 폰에서 열어도 같게)
   if(fz && fz.mid){ pick = L.find(o=>o.mid===fz.mid) || {mid:fz.mid, days:0, n:0, h:0, mo:0, dj:0, fixedLine:fz.line}; }
+  let champC=null; if(scope!=='all' && typeof CHAMPS!=='undefined') for(const [cid,CL] of Object.entries(CHAMPS)){ if(magJid(cid)!==scope) continue; const c=CL.find(x=>x.date>=from && x.date<=to); if(c){ champC=c; pick = L.find(o=>o.mid===cid) || {mid:cid, days:0, n:0, h:0, mo:0, dj:0}; pick={...pick, fixedLine:c.cover||(c.div+' 1위')}; cat=MAG_CHAMP_CAT; break; } }   // p258
   const skipped = sorted.length && recent.has(sorted[0].mid) ? sorted[0].mid : null;
   if(!pick) pick=sorted[0]||null;
   // 이달의 얼굴: 표지 부문은 표지 사원, 다른 부문은 그 부문 1위 (11-01 사용자 결정)
@@ -8838,7 +8840,7 @@ function renderNews(){
   const art=(()=>{ const a=(JEONG_ART[covJ]||JEONG_ART[homeJ().id]||{}).scene||{}; return a[magSeason(DM)]||a.autumn||a.summer||a.spring||''; })();
   const pct=v=>Math.round(v*100); const rate = tot.n ? tot.h/(tot.n*5) : 0, prate = A && d.P.tot.n ? d.P.tot.h/(d.P.tot.n*5) : null;
   const phrase={spring:'봄바람 속', summer:'한여름 볕 아래', autumn:'가을 바람 속', winter:'겨울 찬바람에도'}[magSeason(DM)];
-  const king=d.king, km=king&&memberById(king.mid); const CV=d.cover||null; const CC=CV?MAG_CATS.find(c=>c.id===CV.cat):null; const SP=CV&&CV.special; const spImg=SP?magImg(SP.img):'';
+  const king=d.king, km=king&&memberById(king.mid); const CV=d.cover||null; const CC=CV?[...MAG_CATS, MAG_CHAMP_CAT].find(c=>c.id===CV.cat):null; const SP=CV&&CV.special; const spImg=SP?magImg(SP.img):'';
   // 01 숫자 — 글
   let para=''; const ac=d.act, BD=magBetaDays(), per = d.from.slice(8)!=='01' ? `${magMD(d.from)}부터` : `${DM}월`;
   if(d.wide){ const bits=[];
