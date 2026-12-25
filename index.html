@@ -2311,6 +2311,21 @@ html body #plaza .pz-bub.bot.go{cursor:pointer;pointer-events:auto;text-decorati
 @keyframes pprfall{0%{transform:translate(0,0) rotate(var(--r0))}50%{transform:translate(var(--x),55vh) rotate(calc(var(--r0) + var(--r)/2))}100%{transform:translate(calc(var(--x) * -.4),calc(100vh + 120px)) rotate(calc(var(--r0) + var(--r)))}}
 @keyframes pprfall2{0%{transform:translate(0,0) scale(.9)}25%{transform:translate(var(--x),25vh) scale(1.05)}50%{transform:translate(0,50vh) scale(.9)}75%{transform:translate(calc(var(--x) * -1),75vh) scale(1.05)}100%{transform:translate(0,calc(100vh + 60px)) scale(.9)}}
 #plaza.ppr-on .pz-fx:not(.bz){display:none}
+/* p261 크리스마스 광장 */
+.pz-xmas{position:absolute;inset:0;pointer-events:none;z-index:151;overflow:hidden}
+.pz-xmas .xt{position:absolute;left:5%;width:64px;height:84px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.22))}
+.pz-xmas .xt svg{display:block;width:100%;height:100%}
+.pz-xmas .xt .lt{animation:xlt 1.6s steps(2) infinite}.pz-xmas .xt .lt.b{animation-delay:-.4s}.pz-xmas .xt .lt.c{animation-delay:-.8s}.pz-xmas .xt .lt.d{animation-delay:-1.2s}
+.pz-xmas .xt .st{animation:xst 2.4s ease-in-out infinite;transform-origin:8px 1.5px}
+@keyframes xlt{0%{opacity:1}100%{opacity:.25}}
+@keyframes xst{0%,100%{opacity:1}50%{opacity:.7}}
+.pz-xmas .xr{position:absolute;left:50%;top:46px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;color:#fff;
+  background:linear-gradient(#C62828,#A31515);border:2px solid #7A0E0E;box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25);padding:4px 12px;border-radius:3px}
+.pz-xmas .xr::before,.pz-xmas .xr::after{content:'';position:absolute;top:4px;width:10px;height:18px;background:#8E1212;z-index:-1}
+.pz-xmas .xr::before{left:-9px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.pz-xmas .xr::after{right:-9px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.pz-xmas .xi{position:absolute;top:-30px;font-weight:400;line-height:1;font-size:17px;animation:pprfall2 var(--d) ease-in-out var(--dl) infinite;will-change:transform}
+.pz-xmas .xi.s2{font-size:14px}.pz-xmas .xi.s3{font-size:12px;opacity:.8}
+html.calm-fx .pz-xmas .xi{display:none}
 .pz-ppr .pp.got{transition:transform .5s ease-out,opacity .5s ease-out;opacity:0}
 .pz-ppr .pp-pop,#plaza .pp-pop{position:absolute;z-index:160;font-size:22px;transform:translate(-50%,-50%);pointer-events:none;animation:ppPop .9s ease-out forwards}
 @keyframes ppPop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}25%{transform:translate(-50%,-90%) scale(1.25);opacity:1}100%{transform:translate(-50%,-190%) scale(1);opacity:0}}
@@ -3145,7 +3160,7 @@ const emptyMiss = () => Object.fromEntries(MISS_KEYS.map(k=>[k,0]));
 const missAgg = m => ({F:(m.F||0)+(m.FO||0)+(m.FS||0), B:(m.B||0)+(m.BO||0)+(m.BS||0), O:(m.O||0)+(m.FO||0)+(m.BO||0), S:(m.S||0)+(m.FS||0)+(m.BS||0), X:m.X||0});
 const SLOTS = ['새벽','오전','점심','오후','저녁'];
 const slotNow = () => { const h=new Date().getHours(); return h<8?'새벽':h<11?'오전':h<14?'점심':h<18?'오후':'저녁'; };
-const EMOJIS = ['👍','🏹','🎯','🔥','💪','☕','💡','🍠','🧤','❄️','✨','⛄️'];   // p233 겨울맞이 6개 (⛄는 그림 글꼴로 보이게 FE0F)
+const EMOJIS = ['👍','🏹','🎯','🔥','💪','☕','💡','🍠','🧤','❄️','✨','⛄️','🎄','🎅','🎁','🥂','🎉','🎆','🌅','🍲','🐑','🧧'];   // p261 연말·새해 +10   // p233 겨울맞이 6개 (⛄는 그림 글꼴로 보이게 FE0F)
 let reactOpen=null; let attDraft=null; /* 오늘 나는: 공유 전 고른 시간대·한마디 {day,jid,slot,note} */
 
 /* ---------- 동물 궁사 캐릭터 ---------- */
@@ -3358,7 +3373,7 @@ class RemoteStore extends LocalStore{
 /* ---------- 이름 + 비밀번호 4자리 (웹앱 전용) ----------
    캐릭터를 만들 때 비밀번호를 정하면 서버가 이 기기에 "열쇠"를 줌 → 그 열쇠로만 내 기록을 저장.
    다른 폰에서는 이름 + 비밀번호로 불러오기. 보기는 정 사원 누구나. */
-const APP_VER = '2026.12.22a';
+const APP_VER = '2026.12.25a';
 const needPin = () => store.kind==='remote' && !store.token;
 function memberDoc(mid){ const d=store.docs&&store.docs['members/'+mid]; return d ? {id:mid, ...d} : null; }
 function meFromDoc(d){ return {id:d.id, name:d.name, char:d.char||DEFAULT_CHAR, bow:d.bow||'개량궁', arrow:d.arrow||'카본시', hand:d.hand||'우궁', grade:d.grade||'신사', since:d.since, status:d.status, gear:d.gear, jeong:d.jeong}; }
@@ -3529,6 +3544,7 @@ const NOTICES = [   // 새 공지는 맨 위에 추가 → 안내 탭에 빨간 
   {id:'2026-09-29c', date:'9월 29일', title:'기록 보기 · 관악정 배경 🖼', body:'① 표 기록 위의 "📖 기록 보기"에서 순 기록을 큰 글씨로 보고, ◀ ▶(또는 옆으로 밀기)로 지난날을 넘겨 봐요. 달력 날짜를 눌러도 그날 기록이 열리고, 🎯 낙점 그림으로 화살이 어디로 갔는지 한눈에 보여요. ② 오늘 사대와 광장에 관악정 풍경 배경이 생겼어요. 계절·시간에 따라 자동으로 바뀌고, 사대 오른쪽 위 🖼 를 누르면 여름·가을·겨울·해질녘을 골라 볼 수 있어요.'},
   {id:'2026-09-29a', date:'9월 29일', title:'광장 · 정별 사대 · 기록 카드 · 배지 🎉', body:'⓪ 새 탭 "광장": 모든 정 사원이 모여 한마디를 나누고, 오늘 몰기·새 배지 소식을 볼 수 있어요. ① 오늘 사대에 내 소속 정 사원만 보여요. 궁패를 눌러 소속 정을 고르고, 다른 정에 가는 날은 오늘 탭 위 📍정 이름을 눌러 바꿔 등록하세요. ② 표 기록의 "📸 기록 카드"로 오늘 기록을 그림으로 만들어 카톡에 자랑할 수 있어요. ③ 내 방에 달마다 관중률 그래프와 배지 15개가 생겼어요.'},
   {id:'2026-09-26a', date:'9월 26일', title:'방 구경 · 방명록 · 사원 명부 🏠', body:'사대 위 캐릭터나 오늘 명단의 이름, 내 방의 "우리 정 사원"을 누르면 그 사원의 방을 구경하고 방명록에 응원을 남길 수 있어요. 다른 사원에겐 이번 달 통계만 보이고, 날짜별 기록은 내 방에서 공개를 켠 사람만 보여요.'},
+  {id:'2026-12-25a', date:'12월 25일', title:'🎄 행복한 연말 보내세요', body:'오늘 사대 사원 여러분, 메리 크리스마스! 🎄\n\n올 한 해 활터에서, 그리고 오늘 사대에서 함께해 주셔서 진심으로 감사합니다. 모두 한 해 동안 정말 고생 많으셨습니다.\n\n따뜻하고 행복한 연말 보내시고, 다가오는 새해에도 늘 건강하시길 바랍니다. 🙏'},
   {id:'2026-12-22a', date:'12월 22일', title:'🏹 남원 관덕정이 함께해요', body:'전북 남원 관덕정이 오늘 사대에 들어왔어요. 남원관광단지 안, 숲 우거진 산자락에 있는 활터예요. 오늘 사대의 첫 전북 활터랍니다.\n\n정 목록에서 관덕정을 고를 수 있고, 오늘 사대와 광장에 관덕정 그림이 나와요. 날씨와 과녁 방향(위성지도로 잰 값)도 들어가 있어요. 방향이 다르면 알려 주세요 🙏'},
   {id:'2026-11-12a', date:'11월 12일', title:'📱 QR로 사원을 초대해요', body:'안내 탭의 [📱 사원 초대 (QR · 링크)]를 누르면 오늘 사대 초대 QR이 나와요. 폰 카메라로 찍으면 바로 오늘 사대가 열려요.\n\n📷 이렇게 써요\n• 옆 사원에게 화면을 보여 주고 찍게 하기\n• [QR 이미지 저장]으로 사진을 받아 단톡방 · 정 게시판에 올리기\n• [공유하기]로 카톡 등에 링크 보내기\n\n📲 앱처럼 깔기\n아이폰은 사파리 아래 공유 → 홈 화면에 추가, 안드로이드는 크롬 오른쪽 위 ⋮ → 앱 설치를 누르면 돼요.\n\n🔒 소속 정은 들어와서 직접 골라요. 가입 신청 후 관리자 승인이 나면 함께해요.'},
   {id:'2026-11-11a', date:'11월 11일', title:'📅 사대 등록한 날도 성실에 들어가요', body:'이제 오늘 사대에 등록한 날은 표 기록을 안 해도 성실(활터에 나온 날)에 들어가요. 등록을 취소하면 그날은 빠져요.\n\n🏹 오늘 몇 순 쐈어요?\n등록한 시간대가 지났는데 오늘 표 기록이 없으면, 오늘 사대 맨 위에 [순 수 넣기]가 떠요. 몇 순 쐈는지만 넣으면 성실의 순 수에 더해져요. 순 수만 넣은 기록은 관중 · 관중률 · 몰기 · 정심 계산에는 들어가지 않아요. 자정이 지나면 사라져요.\n\n표 기록으로 남기면 내 리포트가 쌓이고, 관중·몰기 순위에도 참여할 수 있어요.'},
@@ -7550,6 +7566,7 @@ const HIDDEN = [
   {id:'guide',  ic:'🧭', t:'길잡이',  d:'소속 정에서 첫 번째 ~ 세 번째로 가입한 궁사', c:'함께', h:['뒤따라올 이들을 위해','우리 정에서 가장 먼저 온 셋']},
   {id:'ojakgyo',ic:'🌉', t:'오작교', d:'많은 사원을 오늘 사대로 이어 준 궁사 · 각 정의 첫 가입자, 그리고 개발자가 특별히 드려요', c:'함께', h:['까치와 까마귀가 놓은 다리','사람과 사람을 이어 준']},
   {id:'pepero', ic:'🍫', t:'달콤한 행운', d:'2026년 빼빼로데이, 광장에 내린 빼빼로를 주운 궁사', c:'특별', h:['하늘에서 내린 선물','11월 11일, 광장에서 손을 뻗어']},   // p251: 받은 사람에게만
+  {id:'xmas', ic:'🎄', t:'성탄의 궁사', d:'2026년 크리스마스, 광장에 내린 선물을 주운 궁사', c:'특별', h:['트리 아래 선물','12월 25일, 광장에서 손을 뻗어']},   // p261: 받은 사람에게만
   {id:'champ',  ic:'🏆', t:'전국 제패', d:'전국 궁도대회 개인전에서 1위를 한 궁사', c:'특별', h:['시상대 맨 위','전국대회 개인전에서 가장 높이']},   // p257: 받은 사람에게만 · CHAMPS
   {id:'maker',  ic:'🔨', t:'사대를 지은 이', d:'오늘 사대를 만든 단 한 사람', c:'특별', h:['세상에 하나뿐','이 사대를 지은']},   // only: 개발자 하나뿐 · 남의 ❓ 목록엔 안 보임
   {id:'vanguard',ic:'🛶', t:'선발대', d:'2026년 10월, 여러 정이 함께 쓰기 시작한 달에 가입한 타정 궁사', c:'함께', h:['먼저 와 본 사람들','다른 정에서 시월에']},
@@ -7629,6 +7646,7 @@ function hiddenOf(mid, days, upto){
     if(Object.values(E).filter(e=>e&&e.slot===me.slot&&entryJid(e)===j).length>=6){ got.crowd=1; break; } }
   if(romanceCount(mid)>=1) got.romance=1;
   { const pp=(memberById(mid)||{}).ppr; if(pp && typeof pp==='object' && pp['2026-11-11']) got.pepero=1; }
+  { const xm=(memberById(mid)||{}).xmas; if(xm && typeof xm==='object' && xm['2026-12-25']) got.xmas=1; }   // p261
   if(typeof CHAMPS!=='undefined' && CHAMPS[mid]) got.champ=1;   // p257   // p251
   try{ const gb=guideBadges(mid); if(gb.guide) got.guide=1; if(gb.vanguard) got.vanguard=1; if(gb.ojakgyo) got.ojakgyo=1; }catch(e){}
   if(typeof DEV_MIDS!=='undefined' && DEV_MIDS.includes(mid)) got.maker=1;
@@ -7816,7 +7834,7 @@ function growthKpiHTML(g){
 }
 // p149 · 기록 전 숨은 배지의 찾은 때 되살리기
 const HID_NODATE = ['shoot','jangwon','cheers','guide','vanguard','ojakgyo','maker','jujeop'];
-const HID_ONLY = ['maker','pepero','champ'];
+const HID_ONLY = ['maker','pepero','champ','xmas'];
 // p257 · 전국대회 개인전 우승 (대회 결과표 확인 후 손으로 적음)
 const CHAMPS = {
   'lgblxd2nq3': [{date:'2026-11-23', t:'제21회 광양시장기 전국 남여 궁도대회', div:'개인전 여자', rec:'기록 14중 · 시수 4 · 5 · 5', cover:'전국대회 우승'}],
@@ -9018,7 +9036,8 @@ async function makePlazaShot(o){
 }
 const PZ_REP_SHOW = 2;   // p118: 원글마다 처음 보이는 답글 수
 if(!S.pzRepOpen) S.pzRepOpen=new Set();
-const PZ_RX = [['heart','❤️','공감'],['clap','👏','박수'],['hit','🎯','관중!'],['laugh','😂','웃겨요'],['fire','🔥','불타요'],['tea','🍵','토닥'],['tease','😜','메롱'],['sad','😢','슬퍼요'],['hungry','🤤','배고파요'],['sleepy','😴','졸려요'],['wow','😮','대박'],['good','👍','좋아요'],['strong','💪','힘내요'],['cold','🥶','추워요'],['thanks','🙏','수고하셨습니다'],['ok','🫡','ㅇㅋ'],['gazua','🙌','가즈아'],['curious','👀','궁금'],['legend','🤯','레전드'],['sob','😭','오열'],['moved','🥹','감동'],['luck','🍀','행운을 빕니다'],['oho','😏','오호라'],['giggle','🤭','킥킥'],['melt','🫠','녹는다'],['best','💯','최고다 이순신'],['bow','🏹','쏘러 가자'],['idea','💡','아하!'],['goguma','🍠','군고구마'],['glove','🧤','따뜻하게'],['snow','❄️','첫눈'],['sparkle','✨','반짝반짝'],['snowman','⛄\uFE0F','눈사람']];   // p234 +7 (SQL 39)
+const PZ_RX = [['heart','❤️','공감'],['clap','👏','박수'],['hit','🎯','관중!'],['laugh','😂','웃겨요'],['fire','🔥','불타요'],['tea','🍵','토닥'],['tease','😜','메롱'],['sad','😢','슬퍼요'],['hungry','🤤','배고파요'],['sleepy','😴','졸려요'],['wow','😮','대박'],['good','👍','좋아요'],['strong','💪','힘내요'],['cold','🥶','추워요'],['thanks','🙏','수고하셨습니다'],['ok','🫡','ㅇㅋ'],['gazua','🙌','가즈아'],['curious','👀','궁금'],['legend','🤯','레전드'],['sob','😭','오열'],['moved','🥹','감동'],['luck','🍀','행운을 빕니다'],['oho','😏','오호라'],['giggle','🤭','킥킥'],['melt','🫠','녹는다'],['best','💯','최고다 이순신'],['bow','🏹','쏘러 가자'],['idea','💡','아하!'],['goguma','🍠','군고구마'],['glove','🧤','따뜻하게'],['snow','❄️','첫눈'],['sparkle','✨','반짝반짝'],['snowman','⛄\uFE0F','눈사람'],
+  ['xmas','🎄','메리 크리스마스'],['santa','🎅','산타'],['gift','🎁','선물'],['cheers','🥂','건배'],['party','🎉','축하해요'],['fireworks','🎆','불꽃놀이'],['sunrise','🌅','새해 첫 해'],['tteokguk','🍲','떡국'],['sheep','🐑','정미년 양띠'],['bok','🧧','복 많이 받으세요']];   // p234 +7 (SQL 39) · p261 연말·새해 +10 (SQL 48)
 // ===== p126 · 반응 터지기 · 감정 풍선 =====
 const pzFxOff = () => document.documentElement.classList.contains('calm-fx');
 const pzRxIc = k => (PZ_RX.find(r=>r[0]===k)||[])[1] || '';
@@ -9526,6 +9545,40 @@ function pzClimateFx(pz, jid, wx){ const c=pzClimate(jid); pz.dataset.climate=c?
   pz.classList.toggle('pz-cl', !!fall);   // 소품이 떨어지는 동안 계절 꽃잎 · 낙엽은 쉼
   return c; }
 const PEPERO_DAYS = ['2026-11-11'];   // p250: 빼빼로 데이 (하루만)
+// p261 · 크리스마스 광장 (하루만 · 공지 없음)
+const XMAS_DAYS = ['2026-12-25'];
+const XMAS_TREE = (()=>{ const g=[[3,7,9],[4,6,10],[5,5,11],[6,4,12],[7,6,10],[8,5,11],[9,4,12],[10,3,13],[11,2,14],[12,5,11],[13,4,12],[14,3,13],[15,2,14],[16,1,15],[17,0,16]];
+  const tr=g.map(([y,a,b])=>`<rect x="${a}" y="${y}" width="${b-a}" height="1" fill="#2E7D32"/><rect x="${(a+b)/2}" y="${y}" width="${(b-a)/2}" height="1" fill="#1B5E20"/>`).join('');
+  const L=[[7,4,'#FF5252','a'],[9,6,'#FFD54A','b'],[5,6,'#4FC3F7','c'],[8,8,'#FFFFFF','d'],[6,9,'#FFD54A','a'],[11,10,'#FF5252','b'],[4,10,'#FFFFFF','c'],[8,11,'#4FC3F7','d'],[6,13,'#FF5252','b'],[10,13,'#FFD54A','c'],[4,14,'#4FC3F7','a'],[12,15,'#FFFFFF','d'],[8,15,'#FF5252','a'],[3,16,'#FFD54A','b'],[13,16,'#FF5252','c']];
+  const lt=L.map(([x,y,c,k])=>`<rect class="lt ${k}" x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`).join('');
+  return `<svg viewBox="0 0 16 21" shape-rendering="crispEdges" aria-hidden="true">${tr}${lt}
+    <g class="st" fill="#FFD54A"><rect x="7" y="0" width="2" height="3"/><rect x="6" y="1" width="4" height="1"/><rect x="7.5" y="1" width="1" height="1" fill="#FFF59D"/></g>
+    <rect x="7" y="18" width="2" height="3" fill="#6D4C41"/>
+    <rect x="1" y="18" width="4" height="3" fill="#E53935"/><rect x="2.5" y="18" width="1" height="3" fill="#FFD54A"/><rect x="1" y="19" width="4" height=".6" fill="#FFD54A"/>
+    <rect x="11" y="19" width="4" height="2" fill="#1E88E5"/><rect x="12.6" y="19" width=".8" height="2" fill="#FFFFFF"/></svg>`; })();
+function pzXmas(pz){ const on = XMAS_DAYS.includes(today()); let L=pz.querySelector(':scope > .pz-xmas'); pz.classList.toggle('xmas-on', on);
+  if(!on){ if(L) L.remove(); return; }
+  if(!L){ L=document.createElement('div'); L.className='pz-xmas'; L.setAttribute('aria-hidden','true');
+    const E=['❄️','⭐','🎁','🔔','❄️','🍪','⭐','🎄','❄️','🎁','🦌','⭐'], Z=['','s2','s3','s2','','s3','s2'];
+    const items=E.map((em,i)=>`<b class="xi ${Z[i%Z.length]}" style="left:${(i*47%97)}%;--d:${8+(i*37%7)}s;--dl:${-(i*53%17)}s;--x:${(i%2?1:-1)*(10+i%5*8)}px">${em}</b>`).join('');
+    L.innerHTML=`<div class="xt">${XMAS_TREE}</div><div class="xr">🎄 메리 크리스마스! 오늘 사대 첫 성탄</div>${items}`; pz.appendChild(L); try{ xmasBind(); }catch(e){} }
+  const W=pz.clientWidth||360; const top0 = pz.classList.contains('art') ? Math.round(W*(+pz.dataset.ratio||0.95)*0.40) : 118; const t=L.querySelector('.xt'); if(t) t.style.top=(top0-30)+'px'; }
+function xmasBind(){ if(window._xmB) return; window._xmB=1;
+  document.addEventListener('pointerdown', e=>{ if(!XMAS_DAYS.includes(today()) || S.tab!=='plaza' || document.querySelector('#sheetBg')) return;
+    const pz=document.getElementById('plaza'); const L=pz&&pz.querySelector(':scope > .pz-xmas'); if(!L) return;
+    const x=e.clientX, y=e.clientY; let hit=null, best=1e9;
+    L.querySelectorAll('.xi:not(.got)').forEach(p=>{ const r=p.getBoundingClientRect(); const d=Math.hypot(Math.max(r.left-x,0,x-r.right), Math.max(r.top-y,0,y-r.bottom)); if(d<best){ best=d; hit=p; } });
+    if(!hit || best>12) return;
+    e.preventDefault(); e.stopPropagation();
+    const r=pz.getBoundingClientRect(); const f=document.createElement('b'); f.className='pp-pop'; f.textContent=hit.textContent; f.style.left=(x-r.left)+'px'; f.style.top=(y-r.top)+'px'; pz.appendChild(f); setTimeout(()=>f.remove(), 900);
+    hit.classList.add('got'); hit.style.visibility='hidden'; setTimeout(()=>{ hit.classList.remove('got'); hit.style.visibility=''; }, 2500);
+    xmasCatch(); }, {capture:true}); }
+function xmasCatch(){   // 첫 번만 · 로그인한 사원은 숨은 배지 🎄 성탄의 궁사 (members.xmas)
+  const day=today(); if(!S.me){ if(!window._xmT){ window._xmT=1; toast('🎄 메리 크리스마스! 로그인하면 선물을 주울 수 있어요'); } return; }
+  const me=S.me.id; const m=memberById(me)||{}; if((m.xmas&&m.xmas[day]) || (S.me.xmas&&S.me.xmas[day])) return;   // 다시 눌러도 메시지 없음
+  const at=Date.now(); m.xmas={...(m.xmas||{}), [day]:at}; if(S.me!==m) S.me.xmas={...(S.me.xmas||{}), [day]:at};
+  write(st=>st.merge('members/'+me, {xmas:{[day]:at}})).then(ok=>{ if(!ok) return; try{ HID_NOW.delete(me); }catch(e){} try{ renderGrowth(); }catch(e){} });
+  toast('🎁 메리 크리스마스! 선물을 주웠어요. 무언가 생길지도…'); }
 function pzPepero(pz){ const on = PEPERO_DAYS.includes(today()); let L=pz.querySelector(':scope > .pz-ppr'); pz.classList.toggle('ppr-on', on);
   if(!on){ if(L) L.remove(); return; } if(L) return;
   L=document.createElement('div'); L.className='pz-ppr'; L.setAttribute('aria-hidden','true');
@@ -9554,6 +9607,7 @@ function pprCatch(p, L, pz, x, y){
   toast('🍫 빼빼로를 주웠어요! 무언가 생길지도…'); try{ evBarAll(); }catch(e){} }
 function pzFx(pz, season, tod){
   try{ pzPepero(pz); }catch(e){}
+  try{ pzXmas(pz); }catch(e){}   // p261
   let fx=pz.querySelector('.pz-fx'); if(!fx){ fx=document.createElement('div'); fx.className='pz-fx'; fx.setAttribute('aria-hidden','true'); pz.appendChild(fx); }
   const kind = season==='spring'?'petal': season==='autumn'?'leaf': season==='winter'?'snow': (tod==='night'?'fly':'');
   if(fx.dataset.k===kind) return; fx.dataset.k=kind;
