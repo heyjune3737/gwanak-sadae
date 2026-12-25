@@ -3373,7 +3373,7 @@ class RemoteStore extends LocalStore{
 /* ---------- 이름 + 비밀번호 4자리 (웹앱 전용) ----------
    캐릭터를 만들 때 비밀번호를 정하면 서버가 이 기기에 "열쇠"를 줌 → 그 열쇠로만 내 기록을 저장.
    다른 폰에서는 이름 + 비밀번호로 불러오기. 보기는 정 사원 누구나. */
-const APP_VER = '2026.12.25a';
+const APP_VER = '2026.12.25b';
 const needPin = () => store.kind==='remote' && !store.token;
 function memberDoc(mid){ const d=store.docs&&store.docs['members/'+mid]; return d ? {id:mid, ...d} : null; }
 function meFromDoc(d){ return {id:d.id, name:d.name, char:d.char||DEFAULT_CHAR, bow:d.bow||'개량궁', arrow:d.arrow||'카본시', hand:d.hand||'우궁', grade:d.grade||'신사', since:d.since, status:d.status, gear:d.gear, jeong:d.jeong}; }
@@ -7646,7 +7646,7 @@ function hiddenOf(mid, days, upto){
     if(Object.values(E).filter(e=>e&&e.slot===me.slot&&entryJid(e)===j).length>=6){ got.crowd=1; break; } }
   if(romanceCount(mid)>=1) got.romance=1;
   { const pp=(memberById(mid)||{}).ppr; if(pp && typeof pp==='object' && pp['2026-11-11']) got.pepero=1; }
-  { const xm=(memberById(mid)||{}).xmas; if(xm && typeof xm==='object' && xm['2026-12-25']) got.xmas=1; }   // p261
+  { const xm=(memberById(mid)||{}).xmas; if(xm && typeof xm==='object' && (xm['2026-12-25'] || xm['2026-12-26'] || xm['2026-12-27'])) got.xmas=1; }   // p261
   if(typeof CHAMPS!=='undefined' && CHAMPS[mid]) got.champ=1;   // p257   // p251
   try{ const gb=guideBadges(mid); if(gb.guide) got.guide=1; if(gb.vanguard) got.vanguard=1; if(gb.ojakgyo) got.ojakgyo=1; }catch(e){}
   if(typeof DEV_MIDS!=='undefined' && DEV_MIDS.includes(mid)) got.maker=1;
@@ -9546,7 +9546,7 @@ function pzClimateFx(pz, jid, wx){ const c=pzClimate(jid); pz.dataset.climate=c?
   return c; }
 const PEPERO_DAYS = ['2026-11-11'];   // p250: 빼빼로 데이 (하루만)
 // p261 · 크리스마스 광장 (하루만 · 공지 없음)
-const XMAS_DAYS = ['2026-12-25'];
+const XMAS_DAYS = ['2026-12-25','2026-12-26','2026-12-27'];   // p262: 27일까지
 const XMAS_TREE = (()=>{ const g=[[3,7,9],[4,6,10],[5,5,11],[6,4,12],[7,6,10],[8,5,11],[9,4,12],[10,3,13],[11,2,14],[12,5,11],[13,4,12],[14,3,13],[15,2,14],[16,1,15],[17,0,16]];
   const tr=g.map(([y,a,b])=>`<rect x="${a}" y="${y}" width="${b-a}" height="1" fill="#2E7D32"/><rect x="${(a+b)/2}" y="${y}" width="${(b-a)/2}" height="1" fill="#1B5E20"/>`).join('');
   const L=[[7,4,'#FF5252','a'],[9,6,'#FFD54A','b'],[5,6,'#4FC3F7','c'],[8,8,'#FFFFFF','d'],[6,9,'#FFD54A','a'],[11,10,'#FF5252','b'],[4,10,'#FFFFFF','c'],[8,11,'#4FC3F7','d'],[6,13,'#FF5252','b'],[10,13,'#FFD54A','c'],[4,14,'#4FC3F7','a'],[12,15,'#FFFFFF','d'],[8,15,'#FF5252','a'],[3,16,'#FFD54A','b'],[13,16,'#FF5252','c']];
@@ -9575,7 +9575,7 @@ function xmasBind(){ if(window._xmB) return; window._xmB=1;
     xmasCatch(); }, {capture:true}); }
 function xmasCatch(){   // 첫 번만 · 로그인한 사원은 숨은 배지 🎄 성탄의 궁사 (members.xmas)
   const day=today(); if(!S.me){ if(!window._xmT){ window._xmT=1; toast('🎄 메리 크리스마스! 로그인하면 선물을 주울 수 있어요'); } return; }
-  const me=S.me.id; const m=memberById(me)||{}; if((m.xmas&&m.xmas[day]) || (S.me.xmas&&S.me.xmas[day])) return;   // 다시 눌러도 메시지 없음
+  const me=S.me.id; const m=memberById(me)||{}; if((m.xmas&&Object.keys(m.xmas).length) || (S.me.xmas&&Object.keys(S.me.xmas).length)) return;   // p262: 이미 주웠으면(어느 날이든)   // 다시 눌러도 메시지 없음
   const at=Date.now(); m.xmas={...(m.xmas||{}), [day]:at}; if(S.me!==m) S.me.xmas={...(S.me.xmas||{}), [day]:at};
   write(st=>st.merge('members/'+me, {xmas:{[day]:at}})).then(ok=>{ if(!ok) return; try{ HID_NOW.delete(me); }catch(e){} try{ renderGrowth(); }catch(e){} });
   toast('🎁 메리 크리스마스! 선물을 주웠어요. 무언가 생길지도…'); }
