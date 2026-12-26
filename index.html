@@ -101,7 +101,7 @@
 .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rs{display:flex;flex-direction:column;align-items:center;background:var(--card2);border:1px solid var(--line);padding:6px 2px;font:inherit;color:inherit;cursor:pointer;min-width:0}.rs-ch{width:44px;display:block}.rs b{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs small{font-size:10.5px;color:var(--ink3)}
 .sd-fig[data-room],.att .av,.att .who b{cursor:pointer}
 .room.visit{margin:0 -4px;flex:0 0 240px;height:240px;min-height:240px;position:relative;overflow:hidden}.visit-info{margin-top:0}.sheet-tall{max-height:92vh;overflow:auto}
-.gb{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}.gb-av{width:36px;flex:0 0 36px;display:block}
+.gb{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}.gb-av{width:36px;flex:0 0 36px;display:block}.gb-go{cursor:pointer}.gb-av.gb-go:active{transform:scale(.92)}b.gb-go:hover{color:var(--accent,inherit)}
 .gb-quick{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.gb-quick .chip{font-size:12px}
 .vday{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px}.vday .dots{display:flex;gap:3px}.vday .dots i{font-style:normal;width:18px;height:18px;line-height:18px;text-align:center;background:var(--card2);border:1px solid var(--line);font-size:11px}
 .share-row{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13.5px;line-height:1.5}.share-row input{margin-top:3px;width:18px;height:18px}
@@ -3373,7 +3373,7 @@ class RemoteStore extends LocalStore{
 /* ---------- 이름 + 비밀번호 4자리 (웹앱 전용) ----------
    캐릭터를 만들 때 비밀번호를 정하면 서버가 이 기기에 "열쇠"를 줌 → 그 열쇠로만 내 기록을 저장.
    다른 폰에서는 이름 + 비밀번호로 불러오기. 보기는 정 사원 누구나. */
-const APP_VER = '2026.12.25b';
+const APP_VER = '2026.12.26a';
 const needPin = () => store.kind==='remote' && !store.token;
 function memberDoc(mid){ const d=store.docs&&store.docs['members/'+mid]; return d ? {id:mid, ...d} : null; }
 function meFromDoc(d){ return {id:d.id, name:d.name, char:d.char||DEFAULT_CHAR, bow:d.bow||'개량궁', arrow:d.arrow||'카본시', hand:d.hand||'우궁', grade:d.grade||'신사', since:d.since, status:d.status, gear:d.gear, jeong:d.jeong}; }
@@ -3719,11 +3719,13 @@ function guestHTML(mid){
   if(!L.length) return '<div class="tiny muted">아직 방명록이 비어 있어요</div>';
   const pages=Math.ceil(L.length/GB_PER); S.gbPage=S.gbPage||{}; let cur=S.gbPage[mid]||1; if(cur>pages) cur=S.gbPage[mid]=1;
   return L.map((e,i)=>{ const m=memberById(e.from)||{}; const can=me&&(e.from===me||mid===me||adm); const pg=Math.floor(i/GB_PER)+1;
-    return `<div class="gb" data-gpg="${pg}" ${pg!==cur?'hidden':''}><span class="gb-av">${charSVG(m.char||DEFAULT_CHAR)}</span><div class="grow"><b>${esc(m.name||'사원')}</b> <span class="tiny muted">${new Date(e.at||0).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span>${e.secret?'<span class="gb-lock" title="방 주인 · 쓴 사람만 봐요">🔒 비밀</span>':''}<div>${e.text?esc(e.text):'<span class="gb-hide">🔒 비밀글이에요 · 방 주인만 볼 수 있어요</span>'}</div></div>${can?`<button class="linkbtn tiny" data-gbdel="${esc(e.id)}">지우기</button>`:''}</div>`; }).join('')
+    return `<div class="gb" data-gpg="${pg}" ${pg!==cur?'hidden':''}>${(()=>{ const go=m.id&&e.from!==mid; const at=go?` data-gbroom="${esc(e.from)}" role="button" tabindex="0" title="${esc(m.name||'사원')} 님 방 가기"`:''; return `<span class="gb-av${go?' gb-go':''}"${at}>${charSVG(m.char||DEFAULT_CHAR)}</span><div class="grow"><b${go?` class="gb-go"${at}`:''}>${esc(m.name||'사원')}</b>`; })()} <span class="tiny muted">${new Date(e.at||0).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span>${e.secret?'<span class="gb-lock" title="방 주인 · 쓴 사람만 봐요">🔒 비밀</span>':''}<div>${e.text?esc(e.text):'<span class="gb-hide">🔒 비밀글이에요 · 방 주인만 볼 수 있어요</span>'}</div></div>${can?`<button class="linkbtn tiny" data-gbdel="${esc(e.id)}">지우기</button>`:''}</div>`; }).join('')
     + (pages>1 ? `<div class="pz-pager gb-pager" role="navigation" aria-label="방명록 쪽"><button type="button" data-gbpg="${cur-1}" aria-label="이전 쪽" ${cur<=1?'disabled':''}>‹</button>${pgList(cur,pages).map(p=>p==='…'?'<span>…</span>':`<button type="button" data-gbpg="${p}" class="${p===cur?'on':''}">${p}</button>`).join('')}<button type="button" data-gbpg="${cur+1}" aria-label="다음 쪽" ${cur>=pages?'disabled':''}>›</button></div><div class="tiny muted gb-pgnote">방명록 ${L.length}개 · 한 쪽에 ${GB_PER}개</div>` : '');
 }
 function bindGuestDel(root, mid, after){
   $$('[data-gbpg]',root).forEach(b=>b.addEventListener('click',()=>{ const n=+b.dataset.gbpg; if(!n) return; S.gbPage=S.gbPage||{}; S.gbPage[mid]=n; const box=b.closest('#gbList,#myGuest'); if(!box) return; box.innerHTML=guestHTML(mid); bindGuestDel(box, mid, after); const card=box.closest('.card')||box; if(card.getBoundingClientRect().top<60) card.scrollIntoView({block:'start'}); }));
+  $$('[data-gbroom]',root).forEach(b=>{ const go=()=>{ const id=b.dataset.gbroom; if(!id || typeof openRoom!=='function') return; if(b.closest('#sheetRoot')){ closeSheet(); setTimeout(()=>openRoom(id), 60); } else openRoom(id); };   // p263
+    b.addEventListener('click', go); b.addEventListener('keydown', ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go(); } }); });
   $$('[data-gbdel]',root).forEach(b=>b.addEventListener('click',async()=>{ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='정말?'; return; } const ok=await write(st=>st.merge('guestbook/'+mid,{entries:{[b.dataset.gbdel]:null}})); if(ok){ toast('지웠어요'); after(); } })); }
 function openRoom(mid){
   if(!mid) return; if(S.me && mid===S.me.id){ setTab('room'); return; }
@@ -9353,7 +9355,7 @@ const bigDots = r => `<div class="bdots">${r.map(x=>`<span class="bdot ${rc(x)}"
 S.myrk = {per:lsGet('sadae.myrkPer','month'), data:{}, at:{}, busy:{}};
 const myrkRange = per => { const t=today(); if(per==='week') return [hubFrom(), t]; if(per==='prev'){ const p=ymAdd(t.slice(0,7),-1); return [p+'-01', ymLast(p)]; } return [t.slice(0,7)+'-01', t]; };
 async function myrkLoad(per){ if(S.myrk.busy[per] || (S.myrk.data[per] && Date.now()-(S.myrk.at[per]||0)<10*60e3)) return; S.myrk.busy[per]=true;
-  try{ const [f,t]=myrkRange(per); const d=await rankFetch(f,t); S.myrk.data[per]=d; S.myrk.at[per]=(d && d.from && (d.members||[]).length) ? Date.now() : 0; }catch(e){} S.myrk.busy[per]=false; if(S.tab==='room') renderMyRank(); }
+  try{ const [f,t]=myrkRange(per); const d=await rankFetch(f,t); S.myrk.data[per]=d; S.myrk.at[per]=(d && d.from && (d.members||[]).length) ? Date.now() : Date.now()-9*60e3; /* p264: 빈 결과는 1분 뒤 다시 */ }catch(e){} S.myrk.busy[per]=false; if(S.tab==='room') renderMyRank(); }
 const MYRK_NEED = {rate:[5,'순'], jeongsim:[20,'순']};
 function renderMyRank(){
   const el=$('#myRankCard'); if(!el) return; if(!S.me){ el.hidden=true; return; } el.hidden=false;
